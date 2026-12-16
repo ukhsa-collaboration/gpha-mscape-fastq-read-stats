@@ -97,6 +97,9 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
         def add_server_records(self, **kwargs):
             pass
 
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
+
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
 
@@ -154,6 +157,9 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
         def add_server_records(self, **kwargs):
             pass
 
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
+
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
 
@@ -207,6 +213,9 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -278,6 +287,9 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -359,6 +371,9 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         def add_server_records(self, **kwargs):
             pass
 
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
+
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
 
@@ -423,6 +438,9 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -519,6 +537,9 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
         def add_server_records(self, **kwargs):
             pass
 
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
+
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
 
@@ -600,6 +621,9 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
