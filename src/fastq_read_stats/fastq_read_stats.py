@@ -11,9 +11,6 @@ from typing import NamedTuple
 import pyfastx
 from functional import seq
 
-__version__ = "0.2.0"
-
-
 class QualityStats(NamedTuple):
     """
     Parameters
