@@ -2,7 +2,7 @@
 
 ## What is this?
 
-An argparse tool that generates basic statistics given a fastq.gz as input and can create a json analysis table for ingest into onyx via create_onyx_json.py. 
+An argparse tool that generates basic statistics given a fastq.gz as input and can create a json analysis table for ingest into onyx via create_onyx_json.py.
 
 ## How do I use this?
 
@@ -62,10 +62,10 @@ QualityStats(
 )
 ```
 ### 2. create_onyx_json
-A simple script to generate onyx analysis fields from unclassified read QC results. It reads in the table and generates some summary statistics for the unclassified reads for storage in the analysis table. 
+A simple script to generate onyx analysis fields from unclassified read QC results. It reads in the table and generates some summary statistics for the unclassified reads for storage in the analysis table.
 
 ```bash
-create_onyx_json -i C-FAKEID -s mscape -o output_dir -p 'pipeline name, version, homepage' -r True -c orange_box_version -f C-FAKEID.stats
+create_onyx_json -i C-FAKEID -s mscape -o output_dir -r True -c orange_box_version -f C-FAKEID.stats
 ```
 
 Example Output

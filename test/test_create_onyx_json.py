@@ -73,17 +73,6 @@ def test_get_unclassified_results_raises_for_more_than_two_files():
             f.unlink(missing_ok=True)
 
 
-def test_make_pipeline_dict():
-    pipeline = "fastqc,1.2.3,https://example.com"
-    result = qc.make_pipeline_dict(pipeline)
-
-    assert result == {
-        "name": "fastqc",
-        "version": "1.2.3",
-        "homePage": "https://example.com",
-    }
-
-
 def test_create_analysis_fields_single_end_headline(monkeypatch):
     class FakeOnyxAnalysis:
         def __init__(self):
@@ -98,7 +87,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -107,6 +96,9 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -127,14 +119,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
     }
 
     analysis, exitcode = qc.create_analysis_fields(
-        record_id="SAMPLE1",
-        unclassified_qc_results=result_dict,
-        server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
+        record_id="SAMPLE1", unclassified_qc_results=result_dict, server="devscape"
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -155,7 +140,7 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -164,6 +149,9 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -184,11 +172,6 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
         server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -209,7 +192,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -218,6 +201,9 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -238,11 +224,6 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
         server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -260,7 +241,6 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         "climbid": "SAMPLE_TEST",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
@@ -281,7 +261,7 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -289,6 +269,9 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -340,7 +323,6 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         "climbid": "SAMPLE_FALSE",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "False",
         "readQC_file": [],
     }
@@ -361,7 +343,7 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -369,6 +351,9 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -405,7 +390,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         "climbid": "SAMPLE_OUTDIR",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
@@ -426,7 +410,7 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -434,6 +418,9 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -459,11 +446,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
     assert (
         output_dir / "SAMPLE_OUTDIR.unclassified_readQC.analysis_fields.json"
     ).exists()
-
-
-def test_make_pipeline_dict_rejects_bad_string():
-    with pytest.raises(IndexError):
-        qc.make_pipeline_dict("bad-string-only")
 
 
 def test_get_unclassified_results_rounds_stats_to_three_decimal_places(tmp_path):
@@ -526,7 +508,7 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -534,6 +516,9 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)
@@ -608,7 +593,7 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -616,6 +601,9 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
 
         def add_server_records(self, **kwargs):
             pass
+
+        def add_package_metadata(self, package_name):
+            assert package_name == "fastq_read_stats"
 
         def check_analysis_object(self, publish_analysis=False):
             return (False, False)

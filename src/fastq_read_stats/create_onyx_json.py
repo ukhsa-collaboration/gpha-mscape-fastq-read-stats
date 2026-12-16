@@ -50,13 +50,6 @@ def get_args():
         help="Folder to save downloaded files to",
     )
     parser.add_argument(
-        "--pipeline_info",
-        "-p",
-        type=str,
-        required=True,
-        help="Comma separated str in format: 'pipeline name, version, homepage'",
-    )
-    parser.add_argument(
         "--readQC_result",
         "-r",
         type=str,
@@ -153,39 +146,17 @@ def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
     return per_read_results
 
 
-def make_pipeline_dict(pipeline_str) -> dict:
-    """Create dict of pipeline info from input pipeline info string.
-    Arguments:
-        pipeline_str -- Comma separated string of pipeline info in format
-                        'pipeline_name,pipeline_version,pipeline_homepage'
-    Returns:
-        pipeline_dict -- Dictionary containing pipeline information
-    """
-
-    pipeline_list = pipeline_str.split(",")
-    pipeline_dict = {
-        "name": pipeline_list[0],
-        "version": pipeline_list[1],
-        "homePage": pipeline_list[2],
-    }
-
-    return pipeline_dict
-
-
 def create_analysis_fields(
     record_id: str,
     unclassified_qc_results: dict,
     server: str,
-    pipeline_info: dict,
 ) -> tuple[oa.OnyxAnalysis, int]:
     onyx_analysis = oa.OnyxAnalysis()
     onyx_analysis.add_analysis_details(
         analysis_name="unclassified-read-qc",
         analysis_description="This is an analysis to perform read QC for unclassified reads",
     )
-    onyx_analysis.pipeline_name = pipeline_info["name"].strip()
-    onyx_analysis.pipeline_version = pipeline_info["version"].strip()
-    onyx_analysis.pipeline_url = pipeline_info["homePage"].strip()
+    onyx_analysis.add_package_metadata(package_name="fastq_read_stats")
     onyx_analysis.outputs = "No s3 outputs"  # ty:ignore[invalid-assignment]
 
     methods_fail = onyx_analysis.add_methods(methods_dict={})
@@ -196,11 +167,10 @@ def create_analysis_fields(
 
     if query_exitcode == 0:
         methods_versions_fail = onyx_analysis.add_versions_to_methods(
-            tool_versions={"pipeline_info": pipeline_info},
             onyx_versions=onyx_versions,
         )
     else:
-        methods_versions_fail = False
+        methods_versions_fail = True
 
     if "unclassified_read_count" in unclassified_qc_results:
         total_unclassified_reads = int(
@@ -275,15 +245,12 @@ def main():
             "unclassified_read_count": 0,
             "status_message": "No data - empty file",
         }
-    # Convert pipeline info to dict
-    pipeline_dict = make_pipeline_dict(args.pipeline_info)
 
     # Create onyx analysis dict
     onyx_analysis, exitcode = create_analysis_fields(
         record_id=args.climbid,
         unclassified_qc_results=result_dict,
         server=args.server,
-        pipeline_info=pipeline_dict,
     )
 
     # Exit if analysis object not made correctly

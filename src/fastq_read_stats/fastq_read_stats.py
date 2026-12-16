@@ -11,8 +11,6 @@ from typing import NamedTuple
 import pyfastx
 from functional import seq
 
-__version__ = "0.2.0"
-
 
 class QualityStats(NamedTuple):
     """
@@ -111,9 +109,9 @@ def get_paired_base_complexity(inputSequence: str) -> int | float:
     if seqlen == 1:
         return 0
 
-    return seq(itertools.pairwise(inputSequence)).map(
-        lambda x: x[0] != x[1]
-    ).sum() / (seqlen - 1)
+    return seq(itertools.pairwise(inputSequence)).map(lambda x: x[0] != x[1]).sum() / (
+        seqlen - 1
+    )
 
 
 def get_quality_stats(input_seq_record) -> QualityStats:

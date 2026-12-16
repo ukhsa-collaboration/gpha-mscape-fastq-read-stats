@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
+import argparse
+import os
+import sys
 from multiprocessing import Process, Queue
 
-from fastq_read_stats import *
+import pyfastx
+
+from fastq_read_stats import get_quality_stats
 
 
 def parse_seq_and_get_quality_stats(input_filepath: str) -> None:
