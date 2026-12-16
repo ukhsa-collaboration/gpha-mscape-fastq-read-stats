@@ -170,7 +170,7 @@ def create_analysis_fields(
             onyx_versions=onyx_versions,
         )
     else:
-        methods_versions_fail = False
+        methods_versions_fail = True
 
     if "unclassified_read_count" in unclassified_qc_results:
         total_unclassified_reads = int(
