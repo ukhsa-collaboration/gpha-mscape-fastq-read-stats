@@ -119,9 +119,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
     }
 
     analysis, exitcode = qc.create_analysis_fields(
-        record_id="SAMPLE1",
-        unclassified_qc_results=result_dict,
-        server="devscape"
+        record_id="SAMPLE1", unclassified_qc_results=result_dict, server="devscape"
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
