@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.0.0 - Add correct package metadata when building onyx json
+Backwards incompatible removal of "--pipeline-info" CLI arg from create_onyx_json
+
+### Added
+- Package metadata now added using add_package_metadata() to get fastq_reads_stats
+  version info.
+
+### Changed
+- Version moved from fastq_reads_stats.py to __init__.py
+- Updated tests in test_create_onyx_json to reflect changes in retrieving package metadata
+
+## Removed
+- "--pipeline-info" command from CLI args
+- make_pipeline_dict() from create_onyx_json
+- Tests for make_pipeline_dict()
+- Setting pipeline version information in onyx analysis from pipeline_info
+
+---
+
 v1.0.0 - November 2026
 
 # Added
