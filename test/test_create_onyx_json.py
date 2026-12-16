@@ -121,12 +121,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
     analysis, exitcode = qc.create_analysis_fields(
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
-        server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
+        server="devscape"
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -179,11 +174,6 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
         server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -236,11 +226,6 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
         server="devscape",
-        pipeline_info={
-            "name": "pipe",
-            "version": "1.0",
-            "homePage": "https://example.com",
-        },
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -258,7 +243,6 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         "climbid": "SAMPLE_TEST",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
@@ -341,7 +325,6 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         "climbid": "SAMPLE_FALSE",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "False",
         "readQC_file": [],
     }
@@ -409,7 +392,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         "climbid": "SAMPLE_OUTDIR",
         "server": "devscape",
         "output": str(output_dir),
-        "pipeline_info": "pipe,1.0,https://example.com",
         "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
