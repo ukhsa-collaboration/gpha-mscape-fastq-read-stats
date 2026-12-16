@@ -87,7 +87,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -144,7 +144,7 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -198,7 +198,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -270,7 +270,7 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -350,7 +350,7 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -415,7 +415,7 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -510,7 +510,7 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
@@ -592,7 +592,7 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
         def add_methods(self, methods_dict):
             return False
 
-        def add_versions_to_methods(self, tool_versions, onyx_versions):
+        def add_versions_to_methods(self, onyx_versions):
             return False
 
         def add_results(self, top_result, results_dict):
