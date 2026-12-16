@@ -22,4 +22,4 @@ fastq_read_stats_mp = "fastq_read_stats.fastq_read_stats_mp:main"
 create_onyx_json = "fastq_read_stats.create_onyx_json:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "fastq_read_stats.fastq_read_stats.__version__" }
+version = { attr = "fastq_read_stats.__version__" }
