@@ -28,7 +28,7 @@ v1.0.0 - November 2026
 - Function to round summary statisitcs in analysis table to 3 decimal places
 - Addition of a unit test for this function
 - CHANGELOG.md
-- Docker files 
+- Docker files
 
 
 Unreleased - October 2026
