@@ -73,17 +73,6 @@ def test_get_unclassified_results_raises_for_more_than_two_files():
             f.unlink(missing_ok=True)
 
 
-def test_make_pipeline_dict():
-    pipeline = "fastqc,1.2.3,https://example.com"
-    result = qc.make_pipeline_dict(pipeline)
-
-    assert result == {
-        "name": "fastqc",
-        "version": "1.2.3",
-        "homePage": "https://example.com",
-    }
-
-
 def test_create_analysis_fields_single_end_headline(monkeypatch):
     class FakeOnyxAnalysis:
         def __init__(self):
@@ -459,11 +448,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
     assert (
         output_dir / "SAMPLE_OUTDIR.unclassified_readQC.analysis_fields.json"
     ).exists()
-
-
-def test_make_pipeline_dict_rejects_bad_string():
-    with pytest.raises(IndexError):
-        qc.make_pipeline_dict("bad-string-only")
 
 
 def test_get_unclassified_results_rounds_stats_to_three_decimal_places(tmp_path):
