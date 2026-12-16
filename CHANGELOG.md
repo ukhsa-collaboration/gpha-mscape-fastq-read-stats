@@ -17,6 +17,9 @@ Backwards incompatible removal of "--pipeline-info" CLI arg from create_onyx_jso
 - Tests for make_pipeline_dict()
 - Setting pipeline version information in onyx analysis from pipeline_info
 
+### Fixed
+- Bumped python to 3.14 in Dockerfile, pyproject.toml and test-build.yml
+
 ---
 
 v1.0.0 - November 2026
