@@ -156,9 +156,7 @@ def create_analysis_fields(
         analysis_name="unclassified-read-qc",
         analysis_description="This is an analysis to perform read QC for unclassified reads",
     )
-    onyx_analysis.pipeline_name = pipeline_info["name"].strip()
-    onyx_analysis.pipeline_version = pipeline_info["version"].strip()
-    onyx_analysis.pipeline_url = pipeline_info["homePage"].strip()
+    onyx_analysis.add_package_metadata(package_name="fastq_read_stats")
     onyx_analysis.outputs = "No s3 outputs"  # ty:ignore[invalid-assignment]
 
     methods_fail = onyx_analysis.add_methods(methods_dict={})
