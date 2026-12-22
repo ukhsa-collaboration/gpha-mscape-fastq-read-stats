@@ -144,9 +144,9 @@ def check_if_file_is_empty(input_filepath: str) -> bool:
     with gzip.open(input_filepath, "r") as infile:
         for line in enumerate(infile):
             if len(line):
-                return True
+                return False
     
-    return False
+    return True
 
 def parse_seq_and_get_quality_stats(input_filepath: str) -> None:
     """
