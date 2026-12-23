@@ -149,6 +149,33 @@ def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
 
     return per_read_results
 
+def get_headline_result(unclassified_qc_results: dict) -> str:
+    """Get headline result from qc results dict, formatted based
+    on whether a one or two files were provided.
+    Arguments:
+        unclassified_qc_results - Dict containing read statistics
+    Returns:
+        headline_result - Summary of results
+    """
+    r1 = int(
+        unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0)
+        )
+    if "r2" in unclassified_qc_results.keys():
+        r2 = int(
+            unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
+        )
+        total_unclassified_reads = r1 + r2
+        headline_result = (
+                f"Total unclassified read count: {total_unclassified_reads} "
+                f"(r1 = {r1}, r2 = {r2})"
+            )
+    else:
+        total_unclassified_reads = r1
+        headline_result = (
+            f"Total unclassified read count: {total_unclassified_reads}"
+            )
+
+    return headline_result
 
 def create_analysis_fields(
     record_id: str,
@@ -176,31 +203,6 @@ def create_analysis_fields(
     else:
         methods_versions_fail = True
 
-    if "unclassified_read_count" in unclassified_qc_results:
-        total_unclassified_reads = int(
-            unclassified_qc_results["unclassified_read_count"]
-        )
-        headline_result = f"Total unclassified read count: {total_unclassified_reads}"
-    else:
-        r1 = int(
-            unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0)
-        )
-        r2 = int(
-            unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
-        )
-        total_unclassified_reads = r1 + r2
-
-        if r1 and r2 and r1 == r2:
-            headline_result = f"Total unclassified read count: (r1 = r2 = {r1})"
-        elif r1 or r2:
-            headline_result = (
-                f"Total unclassified read count: {total_unclassified_reads} "
-                f"(r1 = {r1}, r2 = {r2})"
-            )
-        else:
-            headline_result = (
-                f"Total unclassified read count: {total_unclassified_reads}"
-            )
     results_fail = onyx_analysis.add_results(
         top_result=headline_result,
         results_dict=unclassified_qc_results,
