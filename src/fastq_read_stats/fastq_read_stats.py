@@ -132,6 +132,7 @@ def get_quality_stats(input_seq_record) -> QualityStats:
 
     return return_rec
 
+
 def check_if_file_is_empty(input_filepath: str) -> bool:
     """
     Checks if an input gzip file is not empty by
@@ -139,14 +140,15 @@ def check_if_file_is_empty(input_filepath: str) -> bool:
     non-zero length.
     """
     if not input_filepath.endswith(".gz"):
-        raise Exception(f"{input_filepath} is not a .gz file")
-    
+        raise TypeError(f"{input_filepath} is not a .gz file")
+
     with gzip.open(input_filepath, "r") as infile:
         for line in enumerate(infile):
             if len(line):
                 return False
-    
+
     return True
+
 
 def parse_seq_and_get_quality_stats(input_filepath: str) -> None:
     """
@@ -155,8 +157,8 @@ def parse_seq_and_get_quality_stats(input_filepath: str) -> None:
     to the stdout in tab-delimited format.
     """
     if check_if_file_is_empty(input_filepath):
-        return    
-    
+        return
+
     recs = pyfastx.Fastq(input_filepath, build_index=False)
     base_filename = os.path.basename(input_filepath)
     stats = seq(recs).map(get_quality_stats)
