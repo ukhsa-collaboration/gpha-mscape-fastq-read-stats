@@ -77,29 +77,33 @@ def set_up_logger(stdout_file):
     return logger
 
 
-def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
+def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (dict, int):
     """Parses one or two result_data file(s) from unclassified read QC to generate summary statistics.
 
     Arguments:
         unclass_data_files -- list of Path(s) to file(s) containing unclassified read QC results.
                               Provide one file for single-end, two files for paired-end.
+        exitcode -- Exit code passed in from main
     Returns:
         Dictionary with combined summary statistics and per-read summaries:
           - Combined (top-level) keys are the same structure as before (column -> {stat_name: value})
           - 'unclassified_read_count' top-level key is the combined count across files
           - 'read1' (and 'read2' if provided) contain per-file summary dicts and per-file counts
+        exitcode - Exit status of function, to be handled accordingly in main
     """
 
     if not isinstance(unclass_data_files, list):
         unclass_data_files = [unclass_data_files]
 
     if len(unclass_data_files) == 0:
-        raise ValueError("No read QC files provided")
+        logging.error("No read QC files provided")
+        exitcode = 1
+        return None, exitcode
 
     if len(unclass_data_files) > 2:
-        raise ValueError(
-            "This script supports at most two input read QC files for paired-end runs"
-        )
+        logging.error("This script supports at most two input read QC files for paired-end runs")
+        exitcode = 1
+        return None, exitcode
 
     per_read_results = {}
 
@@ -110,7 +114,9 @@ def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
 
         # Check file exits
         if not p.exists():
-            raise FileNotFoundError(f"Read QC file not found: {p}")
+            logging.error(f"Read QC file not found: %s", p)
+            exitcode = 1
+            return None, exitcode
 
         # If stats file is empty, set counts to 0
         if p.stat().st_size == 0:
@@ -147,7 +153,7 @@ def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
 
             per_read_results[label] = stats
 
-    return per_read_results
+    return per_read_results, exitcode
 
 def get_headline_result(unclassified_qc_results: dict) -> str:
     """Get headline result from qc results dict, formatted based
@@ -244,7 +250,11 @@ def main():
     set_up_logger(log_file)
 
     # Get information from unclassified read QC result files
-    result_dict = get_unclassified_results(args.readQC_file)
+    result_dict, exitcode = get_unclassified_results(args.readQC_file, exitcode)
+    if exitcode == 1:
+        logger.error("Error when getting unclassified results, exiting program")
+        return exitcode
+
     result_summary = get_headline_result(result_dict)
 
     # Create onyx analysis dict
