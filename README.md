@@ -65,7 +65,7 @@ QualityStats(
 A simple script to generate onyx analysis fields from unclassified read QC results. It reads in the table and generates some summary statistics for the unclassified reads for storage in the analysis table.
 
 ```bash
-create_onyx_json -i C-FAKEID -s mscape -o output_dir -r True -c orange_box_version -f C-FAKEID.stats
+create_onyx_json -i C-FAKEID -s mscape -o output_dir -f C-FAKEID.stats
 ```
 
 Example Output
@@ -76,7 +76,7 @@ description"This is an analysis to perform read QC for unclassified reads"
 analysis_date"2026-10-19"
 pipeline_name"gpha-mscape-fastq-read-stats-nf"
 pipeline_version" v1.5.0"
-pipeline_url" https://github.com/ukhsa-collaboration/gpha-mscape-fastq-read-stats-nf"
+pipeline_url" https://github.com/ukhsa-collaboration/gpha-mscape-fastq-read-stats"
 outputs"No s3 outputs"
 methods"{"unclassified_version": "1.0", "onyx_versions_hash": "53e3c51ec1c1c40047d8329f720f7e18d9f093367b955603b713c9dc2919e66c", "versions": [{"name": "classifier_version", "version": "2.1.2"}, {"name": "classifier_db_date", "version": "2026-02-26"}, {"name": "ncbi_taxonomy_date", "version": "2026-03-01"}, {"name": "scylla_version", "version": "v2.3.0"}, {"name": "sylph_db_version", "version": "gtdb-r232-c200-dbv1"}, {"name": "alignment_db_version", "version": "0.4.0"}, {"name": "orange_box_version", "version": "True"}]}"
 result 4855
