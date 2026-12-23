@@ -276,7 +276,6 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         "climbid": "SAMPLE_TEST",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
 
@@ -358,7 +357,6 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         "climbid": "SAMPLE_FALSE",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "False",
         "readQC_file": [],
     }
 
@@ -425,7 +423,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         "climbid": "SAMPLE_OUTDIR",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
 
@@ -520,7 +517,6 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
         "server": "devscape",
         "output": str(output_dir),
         "pipeline_info": "fastq-read-stats,1.0,https://example.com",
-        "readQC_result": "True",
         "readQC_file": [str(qc_file)],
         "store_onyx": True,
         "test_onyx": False,
@@ -605,7 +601,6 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
         "server": "devscape",
         "output": str(output_dir),
         "pipeline_info": "fastq-read-stats,1.0,https://example.com",
-        "readQC_result": "True",
         "readQC_file": [str(r1), str(r2)],
         "store_onyx": True,
         "test_onyx": False,
