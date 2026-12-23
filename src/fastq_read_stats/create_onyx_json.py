@@ -50,13 +50,6 @@ def get_args():
         help="Folder to save downloaded files to",
     )
     parser.add_argument(
-        "--readQC_result",
-        "-r",
-        type=str,
-        required=True,
-        help="Argument stating whether unclassified read QC ran successfully",
-    )
-    parser.add_argument(
         "--readQC_file",
         "-f",
         type=str,
@@ -235,16 +228,6 @@ def main():
         / f"{args.climbid}.unclassified.readQC.analysis_fields.log.txt"
     )
     set_up_logger(log_file)
-
-    if args.readQC_result == "True":
-        # Get information from unclassified read QC result files
-        result_dict = get_unclassified_results(args.readQC_file)
-
-    else:
-        result_dict = {
-            "unclassified_read_count": 0,
-            "status_message": "No data - empty file",
-        }
 
     # Create onyx analysis dict
     onyx_analysis, exitcode = create_analysis_fields(
