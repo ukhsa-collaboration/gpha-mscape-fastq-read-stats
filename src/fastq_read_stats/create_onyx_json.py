@@ -169,7 +169,7 @@ def get_headline_result(unclassified_qc_results: dict) -> str:
         headline_result - Summary of results
     """
     r1 = int(unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0))
-    if "r2" in unclassified_qc_results.keys():
+    if "r2" in unclassified_qc_results:
         r2 = int(
             unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
         )
