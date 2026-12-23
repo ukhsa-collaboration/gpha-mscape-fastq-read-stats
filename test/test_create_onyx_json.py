@@ -154,7 +154,10 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
     }
 
     analysis, exitcode = qc.create_analysis_fields(
-        record_id="SAMPLE1", unclassified_qc_results=result_dict, server="devscape"
+        record_id="SAMPLE1",
+        unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: 2",
+        server="devscape"
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -206,6 +209,7 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
     analysis, exitcode = qc.create_analysis_fields(
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: 5 (r1 = 2, r2 = 3)",
         server="devscape",
     )
 
@@ -258,6 +262,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
     analysis, exitcode = qc.create_analysis_fields(
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: (r1 = 2, r2 = 2)",
         server="devscape",
     )
 
