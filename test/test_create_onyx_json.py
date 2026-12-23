@@ -25,8 +25,9 @@ def test_get_unclassified_results_single_end(tmp_path):
     tmp = tmp_path / "tmp_test_single.tsv"
     make_qc_tsv(tmp, n_rows=2)
 
-    result = qc.get_unclassified_results([tmp])
+    result, exitcode = qc.get_unclassified_results([tmp], 0)
 
+    assert exitcode == 0
     assert "r1" in result
     assert "r2" not in result
     assert result["r1"]["unclassified_read_count"] == 2
@@ -40,8 +41,9 @@ def test_get_unclassified_results_paired_end(tmp_path):
     make_qc_tsv(r1, n_rows=2)
     make_qc_tsv(r2, n_rows=3)
 
-    result = qc.get_unclassified_results([r1, r2])
+    result, exitcode = qc.get_unclassified_results([r1, r2], 0)
 
+    assert exitcode == 0
     assert "r1" in result
     assert "r2" in result
     assert result["r1"]["unclassified_read_count"] == 2
@@ -52,25 +54,24 @@ def test_get_unclassified_results_paired_end(tmp_path):
     r2.unlink(missing_ok=True)
 
 
-def test_get_unclassified_results_raises_for_missing_file():
+def test_get_unclassified_results_raises_for_missing_file(caplog):
     missing = Path("this_file_does_not_exist.tsv")
 
-    with pytest.raises(FileNotFoundError):
-        qc.get_unclassified_results([missing])
+    result, exitcode = qc.get_unclassified_results([missing], 0)
 
+    assert exitcode == 1
+    assert "Read QC file not found: this_file_does_not_exist.tsv" in caplog.text
 
-def test_get_unclassified_results_raises_for_more_than_two_files():
+def test_get_unclassified_results_raises_for_more_than_two_files(caplog):
     files = [Path("a.tsv"), Path("b.tsv"), Path("c.tsv")]
 
     for f in files:
         make_qc_tsv(f, n_rows=1)
 
-    try:
-        with pytest.raises(ValueError):
-            qc.get_unclassified_results(files)
-    finally:
-        for f in files:
-            f.unlink(missing_ok=True)
+    result, exitcode = qc.get_unclassified_results(files, 0)
+
+    assert exitcode == 1
+    assert "This script supports at most two input read QC files for paired-end runs" in caplog.text
 
 @pytest.fixture
 def result_dict_single_end():
@@ -353,8 +354,7 @@ def test_set_up_logger_creates_log_file(tmp_path):
     contents = log_file.read_text()
     assert "hello logger" in contents
 
-
-def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
+def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path, caplog):
     output_dir = tmp_path / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -410,11 +410,11 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         lambda sample_id, server, fields: (None, {}, 0),
     )
 
-    rc = qc.main()
+    exitstatus = qc.main()
 
-    assert rc == 0
-    out_json = output_dir / "SAMPLE_FALSE.unclassified_readQC.analysis_fields.json"
-    assert out_json.exists()
+    assert exitstatus == 1
+    assert "Error when getting unclassified results, exiting program" in caplog.text
+    assert "No read QC files provided" in caplog.text
 
 
 def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
@@ -498,7 +498,7 @@ def test_get_unclassified_results_rounds_stats_to_three_decimal_places(tmp_path)
         }
     ).to_csv(qc_file, sep="\t", index=False)
 
-    result = qc.get_unclassified_results([qc_file])
+    result, exitcode = qc.get_unclassified_results([qc_file], 0)
     stats = result["r1"]
 
     assert stats["mean_phred_score"]["mean"] == 30.679
