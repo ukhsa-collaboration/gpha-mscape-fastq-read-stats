@@ -1,5 +1,28 @@
 # Changelog
 
+## v3.0.0 - Handle empty stats files when building onyx json
+Backwards incompatible removal of --readQC_result arg from create_onyx_json
+and refactor of how empty stats files are handled.
+
+### Added
+- get_headline_result() function added to create_onyx_json to
+  summarise results for single and paired end inputs.
+- Tests and fixtures for get_headline_result()
+- Logging messages for incorrect inputs to get_unclassified_results()
+- Logic for handling empty files in get_unclassified_results()
+
+### Changed
+- Changed get_unclassified_results error handling. Errors no longer raised
+  but instead logged and propagated back to main to trigger early exit of
+  script with exitcode of 1.
+- Updated existing tests for refactor and new error handling.
+
+## Removed
+- readQC_result argument removed from create_onyx_json script
+- Headline result logic removed from create_analysis_fields()
+
+---
+
 ## v2.1.0 - December 2026
 
 ### Added

@@ -25,8 +25,9 @@ def test_get_unclassified_results_single_end(tmp_path):
     tmp = tmp_path / "tmp_test_single.tsv"
     make_qc_tsv(tmp, n_rows=2)
 
-    result = qc.get_unclassified_results([tmp])
+    result, exitcode = qc.get_unclassified_results([tmp], 0)
 
+    assert exitcode == 0
     assert "r1" in result
     assert "r2" not in result
     assert result["r1"]["unclassified_read_count"] == 2
@@ -40,8 +41,9 @@ def test_get_unclassified_results_paired_end(tmp_path):
     make_qc_tsv(r1, n_rows=2)
     make_qc_tsv(r2, n_rows=3)
 
-    result = qc.get_unclassified_results([r1, r2])
+    result, exitcode = qc.get_unclassified_results([r1, r2], 0)
 
+    assert exitcode == 0
     assert "r1" in result
     assert "r2" in result
     assert result["r1"]["unclassified_read_count"] == 2
@@ -52,25 +54,74 @@ def test_get_unclassified_results_paired_end(tmp_path):
     r2.unlink(missing_ok=True)
 
 
-def test_get_unclassified_results_raises_for_missing_file():
+def test_get_unclassified_results_raises_for_missing_file(caplog):
     missing = Path("this_file_does_not_exist.tsv")
 
-    with pytest.raises(FileNotFoundError):
-        qc.get_unclassified_results([missing])
+    result, exitcode = qc.get_unclassified_results([missing], 0)
+
+    assert result is None
+    assert exitcode == 1
+    assert "Read QC file not found: this_file_does_not_exist.tsv" in caplog.text
 
 
-def test_get_unclassified_results_raises_for_more_than_two_files():
+def test_get_unclassified_results_raises_for_more_than_two_files(caplog):
     files = [Path("a.tsv"), Path("b.tsv"), Path("c.tsv")]
 
     for f in files:
         make_qc_tsv(f, n_rows=1)
 
-    try:
-        with pytest.raises(ValueError):
-            qc.get_unclassified_results(files)
-    finally:
-        for f in files:
-            f.unlink(missing_ok=True)
+    result, exitcode = qc.get_unclassified_results(files, 0)
+
+    assert result is None
+    assert exitcode == 1
+    assert (
+        "This script supports at most two input read QC files for paired-end runs"
+        in caplog.text
+    )
+
+
+@pytest.fixture
+def result_dict_single_end():
+    result_dict = {
+        "r1": {
+            "unclassified_read_count": 0,
+            "unclassified_read_qc_table": "/path/to/file",
+        }
+    }
+    return result_dict
+
+
+@pytest.fixture
+def result_dict_paired_end():
+    result_dict = {
+        "r1": {
+            "unclassified_read_count": 10,
+            "unclassified_read_qc_table": "/path/to/file",
+        },
+        "r2": {
+            "unclassified_read_count": 0,
+            "unclassified_read_qc_table": "/path/to/file",
+        },
+    }
+
+    return result_dict
+
+
+@pytest.mark.parametrize(
+    "results_dict,expected_headline_result",
+    [
+        ("result_dict_single_end", "Total unclassified read count: 0"),
+        (
+            "result_dict_paired_end",
+            "Total unclassified read count: 10 (r1 = 10, r2 = 0)",
+        ),
+    ],
+)
+def test_get_headline_result(results_dict, expected_headline_result, request):
+    results_dict = request.getfixturevalue(results_dict)
+    headline_result = qc.get_headline_result(results_dict)
+
+    assert headline_result == expected_headline_result
 
 
 def test_create_analysis_fields_single_end_headline(monkeypatch):
@@ -119,7 +170,10 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
     }
 
     analysis, exitcode = qc.create_analysis_fields(
-        record_id="SAMPLE1", unclassified_qc_results=result_dict, server="devscape"
+        record_id="SAMPLE1",
+        unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: 2",
+        server="devscape",
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -171,6 +225,7 @@ def test_create_analysis_fields_paired_end_headline_non_equal(monkeypatch):
     analysis, exitcode = qc.create_analysis_fields(
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: 5 (r1 = 2, r2 = 3)",
         server="devscape",
     )
 
@@ -196,7 +251,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
             return False
 
         def add_results(self, top_result, results_dict):
-            assert top_result == "Total unclassified read count: (r1 = r2 = 2)"
+            assert top_result == "Total unclassified read count: (r1 = 2, r2 = 2)"
             return False
 
         def add_server_records(self, **kwargs):
@@ -223,6 +278,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
     analysis, exitcode = qc.create_analysis_fields(
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
+        headline_result="Total unclassified read count: (r1 = 2, r2 = 2)",
         server="devscape",
     )
 
@@ -241,7 +297,6 @@ def test_main_store_onyx_writes_json(monkeypatch, tmp_path):
         "climbid": "SAMPLE_TEST",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
 
@@ -315,7 +370,7 @@ def test_set_up_logger_creates_log_file(tmp_path):
     assert "hello logger" in contents
 
 
-def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
+def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path, caplog):
     output_dir = tmp_path / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -323,7 +378,6 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         "climbid": "SAMPLE_FALSE",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "False",
         "readQC_file": [],
     }
 
@@ -372,11 +426,11 @@ def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path):
         lambda sample_id, server, fields: (None, {}, 0),
     )
 
-    rc = qc.main()
+    exitstatus = qc.main()
 
-    assert rc == 0
-    out_json = output_dir / "SAMPLE_FALSE.unclassified_readQC.analysis_fields.json"
-    assert out_json.exists()
+    assert exitstatus == 1
+    assert "Error when getting unclassified results, exiting program" in caplog.text
+    assert "No read QC files provided" in caplog.text
 
 
 def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
@@ -390,7 +444,6 @@ def test_main_creates_output_dir_if_missing(monkeypatch, tmp_path):
         "climbid": "SAMPLE_OUTDIR",
         "server": "devscape",
         "output": str(output_dir),
-        "readQC_result": "True",
         "readQC_file": [str(qcf)],
     }
 
@@ -461,9 +514,10 @@ def test_get_unclassified_results_rounds_stats_to_three_decimal_places(tmp_path)
         }
     ).to_csv(qc_file, sep="\t", index=False)
 
-    result = qc.get_unclassified_results([qc_file])
+    result, exitcode = qc.get_unclassified_results([qc_file], 0)
     stats = result["r1"]
 
+    assert exitcode == 0
     assert stats["mean_phred_score"]["mean"] == 30.679
     assert stats["read_length"]["mean"] == 150.179
     assert stats["gc_content"]["mean"] == 50.179
@@ -485,7 +539,6 @@ def test_main_end_to_end_single_end_writes_json(monkeypatch, tmp_path):
         "server": "devscape",
         "output": str(output_dir),
         "pipeline_info": "fastq-read-stats,1.0,https://example.com",
-        "readQC_result": "True",
         "readQC_file": [str(qc_file)],
         "store_onyx": True,
         "test_onyx": False,
@@ -570,7 +623,6 @@ def test_main_end_to_end_paired_end_writes_json(monkeypatch, tmp_path):
         "server": "devscape",
         "output": str(output_dir),
         "pipeline_info": "fastq-read-stats,1.0,https://example.com",
-        "readQC_result": "True",
         "readQC_file": [str(r1), str(r2)],
         "store_onyx": True,
         "test_onyx": False,

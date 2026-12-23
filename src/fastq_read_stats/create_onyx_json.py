@@ -50,13 +50,6 @@ def get_args():
         help="Folder to save downloaded files to",
     )
     parser.add_argument(
-        "--readQC_result",
-        "-r",
-        type=str,
-        required=True,
-        help="Argument stating whether unclassified read QC ran successfully",
-    )
-    parser.add_argument(
         "--readQC_file",
         "-f",
         type=str,
@@ -84,71 +77,118 @@ def set_up_logger(stdout_file):
     return logger
 
 
-def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
+def get_unclassified_results(
+    unclass_data_files: list[Path], exitcode: int
+) -> (dict, int):
     """Parses one or two result_data file(s) from unclassified read QC to generate summary statistics.
 
     Arguments:
         unclass_data_files -- list of Path(s) to file(s) containing unclassified read QC results.
                               Provide one file for single-end, two files for paired-end.
+        exitcode -- Exit code passed in from main
     Returns:
         Dictionary with combined summary statistics and per-read summaries:
           - Combined (top-level) keys are the same structure as before (column -> {stat_name: value})
           - 'unclassified_read_count' top-level key is the combined count across files
           - 'read1' (and 'read2' if provided) contain per-file summary dicts and per-file counts
+        exitcode - Exit status of function, to be handled accordingly in main
     """
 
     if not isinstance(unclass_data_files, list):
         unclass_data_files = [unclass_data_files]
 
     if len(unclass_data_files) == 0:
-        raise ValueError("No read QC files provided")
+        logger.error("No read QC files provided")
+        exitcode = 1
+        return None, exitcode
 
     if len(unclass_data_files) > 2:
-        raise ValueError(
+        logger.error(
             "This script supports at most two input read QC files for paired-end runs"
         )
+        exitcode = 1
+        return None, exitcode
 
     per_read_results = {}
 
     for idx, file_path in enumerate(unclass_data_files):
+        # Set file object and label name
         p = Path(file_path)
-        if not p.exists():
-            raise FileNotFoundError(f"Read QC file not found: {p}")
-
-        readqc = pd.read_csv(p, sep="\t")
-        # dfs.append(readqc)
-
-        stats = readqc.agg(
-            {
-                "mean_phred_score": ["min", "max", "mean", "std", "median"],
-                "read_length": ["min", "max", "mean", "std", "median"],
-                "gc_content": ["min", "max", "mean", "std", "median"],
-                "compression_ratio": ["min", "max", "mean", "std", "median"],
-                "paired_base_complexity": ["min", "max", "mean", "std", "median"],
-            }
-        ).to_dict()
-
-        # Round each aggregated statistic to three decimal places.
-        stats = {
-            column: {
-                stat_name: round(value, 3) if pd.notna(value) else value
-                for stat_name, value in stat_values.items()
-            }
-            for column, stat_values in stats.items()
-        }
-
-        # per-file unclassified count
-        stats["unclassified_read_count"] = int(readqc.shape[0])
-        stats["unclassified_read_qc_table"] = file_path
         label = f"r{idx + 1}"
-        per_read_results[label] = stats
 
-    return per_read_results
+        # Check file exits
+        if not p.exists():
+            logger.error("Read QC file not found: %s", p)
+            exitcode = 1
+            return None, exitcode
+
+        # If stats file is empty, set counts to 0
+        if p.stat().st_size == 0:
+            per_read_results[label] = {
+                "unclassified_read_count": 0,
+                "unclassified_read_qc_table": file_path,
+            }
+        else:
+            # Read in file
+            readqc = pd.read_csv(p, sep="\t")
+            # Calculate stats
+            stats = readqc.agg(
+                {
+                    "mean_phred_score": ["min", "max", "mean", "std", "median"],
+                    "read_length": ["min", "max", "mean", "std", "median"],
+                    "gc_content": ["min", "max", "mean", "std", "median"],
+                    "compression_ratio": ["min", "max", "mean", "std", "median"],
+                    "paired_base_complexity": ["min", "max", "mean", "std", "median"],
+                }
+            ).to_dict()
+
+            # Round each aggregated statistic to three decimal places.
+            stats = {
+                column: {
+                    stat_name: round(value, 3) if pd.notna(value) else value
+                    for stat_name, value in stat_values.items()
+                }
+                for column, stat_values in stats.items()
+            }
+
+            # per-file unclassified count
+            stats["unclassified_read_count"] = int(readqc.shape[0])
+            stats["unclassified_read_qc_table"] = file_path
+
+            per_read_results[label] = stats
+
+    return per_read_results, exitcode
+
+
+def get_headline_result(unclassified_qc_results: dict) -> str:
+    """Get headline result from qc results dict, formatted based
+    on whether a one or two files were provided.
+    Arguments:
+        unclassified_qc_results - Dict containing read statistics
+    Returns:
+        headline_result - Summary of results
+    """
+    r1 = int(unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0))
+    if "r2" in unclassified_qc_results:
+        r2 = int(
+            unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
+        )
+        total_unclassified_reads = r1 + r2
+        headline_result = (
+            f"Total unclassified read count: {total_unclassified_reads} "
+            f"(r1 = {r1}, r2 = {r2})"
+        )
+    else:
+        total_unclassified_reads = r1
+        headline_result = f"Total unclassified read count: {total_unclassified_reads}"
+
+    return headline_result
 
 
 def create_analysis_fields(
     record_id: str,
     unclassified_qc_results: dict,
+    headline_result: str,
     server: str,
 ) -> tuple[oa.OnyxAnalysis, int]:
     onyx_analysis = oa.OnyxAnalysis()
@@ -172,31 +212,6 @@ def create_analysis_fields(
     else:
         methods_versions_fail = True
 
-    if "unclassified_read_count" in unclassified_qc_results:
-        total_unclassified_reads = int(
-            unclassified_qc_results["unclassified_read_count"]
-        )
-        headline_result = f"Total unclassified read count: {total_unclassified_reads}"
-    else:
-        r1 = int(
-            unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0)
-        )
-        r2 = int(
-            unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
-        )
-        total_unclassified_reads = r1 + r2
-
-        if r1 and r2 and r1 == r2:
-            headline_result = f"Total unclassified read count: (r1 = r2 = {r1})"
-        elif r1 or r2:
-            headline_result = (
-                f"Total unclassified read count: {total_unclassified_reads} "
-                f"(r1 = {r1}, r2 = {r2})"
-            )
-        else:
-            headline_result = (
-                f"Total unclassified read count: {total_unclassified_reads}"
-            )
     results_fail = onyx_analysis.add_results(
         top_result=headline_result,
         results_dict=unclassified_qc_results,
@@ -236,20 +251,19 @@ def main():
     )
     set_up_logger(log_file)
 
-    if args.readQC_result == "True":
-        # Get information from unclassified read QC result files
-        result_dict = get_unclassified_results(args.readQC_file)
+    # Get information from unclassified read QC result files
+    result_dict, exitcode = get_unclassified_results(args.readQC_file, exitcode)
+    if exitcode == 1:
+        logger.error("Error when getting unclassified results, exiting program")
+        return exitcode
 
-    else:
-        result_dict = {
-            "unclassified_read_count": 0,
-            "status_message": "No data - empty file",
-        }
+    result_summary = get_headline_result(result_dict)
 
     # Create onyx analysis dict
     onyx_analysis, exitcode = create_analysis_fields(
         record_id=args.climbid,
         unclassified_qc_results=result_dict,
+        headline_result=result_summary,
         server=args.server,
     )
 
