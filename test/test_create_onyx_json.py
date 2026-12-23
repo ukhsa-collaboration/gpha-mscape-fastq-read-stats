@@ -235,7 +235,7 @@ def test_create_analysis_fields_paired_end_headline_equal(monkeypatch):
             return False
 
         def add_results(self, top_result, results_dict):
-            assert top_result == "Total unclassified read count: (r1 = r2 = 2)"
+            assert top_result == "Total unclassified read count: (r1 = 2, r2 = 2)"
             return False
 
         def add_server_records(self, **kwargs):
