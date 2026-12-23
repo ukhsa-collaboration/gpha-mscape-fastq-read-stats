@@ -72,6 +72,41 @@ def test_get_unclassified_results_raises_for_more_than_two_files():
         for f in files:
             f.unlink(missing_ok=True)
 
+@pytest.fixture
+def result_dict_single_end():
+    result_dict = {
+        "r1": {
+                "unclassified_read_count": 0,
+                "unclassified_read_qc_table": "/path/to/file",                              }
+    }
+    return result_dict
+
+@pytest.fixture
+def result_dict_paired_end():
+    result_dict = {
+        "r1": {
+                "unclassified_read_count": 10,
+                "unclassified_read_qc_table": "/path/to/file",                              },
+        "r2": {
+                "unclassified_read_count": 0,
+                "unclassified_read_qc_table": "/path/to/file",                              },
+    }
+
+    return result_dict
+
+@pytest.mark.parametrize(
+    "results_dict,expected_headline_result",
+    [
+        ("result_dict_single_end", "Total unclassified read count: 0"),
+        ("result_dict_paired_end", "Total unclassified read count: 10 (r1 = 10, r2 = 0)")
+    ]
+)
+def test_get_headline_result(results_dict, expected_headline_result, request):
+    results_dict = request.getfixturevalue(results_dict)
+    headline_result = qc.get_headline_result(results_dict)
+
+    assert headline_result == expected_headline_result
+
 
 def test_create_analysis_fields_single_end_headline(monkeypatch):
     class FakeOnyxAnalysis:
