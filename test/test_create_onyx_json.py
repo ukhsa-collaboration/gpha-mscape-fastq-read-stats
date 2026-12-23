@@ -59,6 +59,7 @@ def test_get_unclassified_results_raises_for_missing_file(caplog):
 
     result, exitcode = qc.get_unclassified_results([missing], 0)
 
+    assert result is None
     assert exitcode == 1
     assert "Read QC file not found: this_file_does_not_exist.tsv" in caplog.text
 
@@ -71,6 +72,7 @@ def test_get_unclassified_results_raises_for_more_than_two_files(caplog):
 
     result, exitcode = qc.get_unclassified_results(files, 0)
 
+    assert result is None
     assert exitcode == 1
     assert (
         "This script supports at most two input read QC files for paired-end runs"
@@ -515,6 +517,7 @@ def test_get_unclassified_results_rounds_stats_to_three_decimal_places(tmp_path)
     result, exitcode = qc.get_unclassified_results([qc_file], 0)
     stats = result["r1"]
 
+    assert exitcode == 0
     assert stats["mean_phred_score"]["mean"] == 30.679
     assert stats["read_length"]["mean"] == 150.179
     assert stats["gc_content"]["mean"] == 50.179
