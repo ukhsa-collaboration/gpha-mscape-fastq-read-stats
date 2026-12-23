@@ -77,7 +77,9 @@ def set_up_logger(stdout_file):
     return logger
 
 
-def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (dict, int):
+def get_unclassified_results(
+    unclass_data_files: list[Path], exitcode: int
+) -> (dict, int):
     """Parses one or two result_data file(s) from unclassified read QC to generate summary statistics.
 
     Arguments:
@@ -96,12 +98,14 @@ def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (
         unclass_data_files = [unclass_data_files]
 
     if len(unclass_data_files) == 0:
-        logging.error("No read QC files provided")
+        logger.error("No read QC files provided")
         exitcode = 1
         return None, exitcode
 
     if len(unclass_data_files) > 2:
-        logging.error("This script supports at most two input read QC files for paired-end runs")
+        logger.error(
+            "This script supports at most two input read QC files for paired-end runs"
+        )
         exitcode = 1
         return None, exitcode
 
@@ -114,7 +118,7 @@ def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (
 
         # Check file exits
         if not p.exists():
-            logging.error(f"Read QC file not found: %s", p)
+            logger.error("Read QC file not found: %s", p)
             exitcode = 1
             return None, exitcode
 
@@ -130,11 +134,11 @@ def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (
             # Calculate stats
             stats = readqc.agg(
                 {
-                "mean_phred_score": ["min", "max", "mean", "std", "median"],
-                "read_length": ["min", "max", "mean", "std", "median"],
-                "gc_content": ["min", "max", "mean", "std", "median"],
-                "compression_ratio": ["min", "max", "mean", "std", "median"],
-                "paired_base_complexity": ["min", "max", "mean", "std", "median"],
+                    "mean_phred_score": ["min", "max", "mean", "std", "median"],
+                    "read_length": ["min", "max", "mean", "std", "median"],
+                    "gc_content": ["min", "max", "mean", "std", "median"],
+                    "compression_ratio": ["min", "max", "mean", "std", "median"],
+                    "paired_base_complexity": ["min", "max", "mean", "std", "median"],
                 }
             ).to_dict()
 
@@ -155,6 +159,7 @@ def get_unclassified_results(unclass_data_files: list[Path], exitcode: int) -> (
 
     return per_read_results, exitcode
 
+
 def get_headline_result(unclassified_qc_results: dict) -> str:
     """Get headline result from qc results dict, formatted based
     on whether a one or two files were provided.
@@ -163,25 +168,22 @@ def get_headline_result(unclassified_qc_results: dict) -> str:
     Returns:
         headline_result - Summary of results
     """
-    r1 = int(
-        unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0)
-        )
+    r1 = int(unclassified_qc_results.get("r1", {}).get("unclassified_read_count", 0))
     if "r2" in unclassified_qc_results.keys():
         r2 = int(
             unclassified_qc_results.get("r2", {}).get("unclassified_read_count", 0)
         )
         total_unclassified_reads = r1 + r2
         headline_result = (
-                f"Total unclassified read count: {total_unclassified_reads} "
-                f"(r1 = {r1}, r2 = {r2})"
-            )
+            f"Total unclassified read count: {total_unclassified_reads} "
+            f"(r1 = {r1}, r2 = {r2})"
+        )
     else:
         total_unclassified_reads = r1
-        headline_result = (
-            f"Total unclassified read count: {total_unclassified_reads}"
-            )
+        headline_result = f"Total unclassified read count: {total_unclassified_reads}"
 
     return headline_result
+
 
 def create_analysis_fields(
     record_id: str,

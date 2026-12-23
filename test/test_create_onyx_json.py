@@ -62,6 +62,7 @@ def test_get_unclassified_results_raises_for_missing_file(caplog):
     assert exitcode == 1
     assert "Read QC file not found: this_file_does_not_exist.tsv" in caplog.text
 
+
 def test_get_unclassified_results_raises_for_more_than_two_files(caplog):
     files = [Path("a.tsv"), Path("b.tsv"), Path("c.tsv")]
 
@@ -71,36 +72,48 @@ def test_get_unclassified_results_raises_for_more_than_two_files(caplog):
     result, exitcode = qc.get_unclassified_results(files, 0)
 
     assert exitcode == 1
-    assert "This script supports at most two input read QC files for paired-end runs" in caplog.text
+    assert (
+        "This script supports at most two input read QC files for paired-end runs"
+        in caplog.text
+    )
+
 
 @pytest.fixture
 def result_dict_single_end():
     result_dict = {
         "r1": {
-                "unclassified_read_count": 0,
-                "unclassified_read_qc_table": "/path/to/file",                              }
+            "unclassified_read_count": 0,
+            "unclassified_read_qc_table": "/path/to/file",
+        }
     }
     return result_dict
+
 
 @pytest.fixture
 def result_dict_paired_end():
     result_dict = {
         "r1": {
-                "unclassified_read_count": 10,
-                "unclassified_read_qc_table": "/path/to/file",                              },
+            "unclassified_read_count": 10,
+            "unclassified_read_qc_table": "/path/to/file",
+        },
         "r2": {
-                "unclassified_read_count": 0,
-                "unclassified_read_qc_table": "/path/to/file",                              },
+            "unclassified_read_count": 0,
+            "unclassified_read_qc_table": "/path/to/file",
+        },
     }
 
     return result_dict
+
 
 @pytest.mark.parametrize(
     "results_dict,expected_headline_result",
     [
         ("result_dict_single_end", "Total unclassified read count: 0"),
-        ("result_dict_paired_end", "Total unclassified read count: 10 (r1 = 10, r2 = 0)")
-    ]
+        (
+            "result_dict_paired_end",
+            "Total unclassified read count: 10 (r1 = 10, r2 = 0)",
+        ),
+    ],
 )
 def test_get_headline_result(results_dict, expected_headline_result, request):
     results_dict = request.getfixturevalue(results_dict)
@@ -158,7 +171,7 @@ def test_create_analysis_fields_single_end_headline(monkeypatch):
         record_id="SAMPLE1",
         unclassified_qc_results=result_dict,
         headline_result="Total unclassified read count: 2",
-        server="devscape"
+        server="devscape",
     )
 
     assert isinstance(analysis, FakeOnyxAnalysis)
@@ -353,6 +366,7 @@ def test_set_up_logger_creates_log_file(tmp_path):
 
     contents = log_file.read_text()
     assert "hello logger" in contents
+
 
 def test_main_reads_false_branch_and_returns_fallback(monkeypatch, tmp_path, caplog):
     output_dir = tmp_path / "output"
