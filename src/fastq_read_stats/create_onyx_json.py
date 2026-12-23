@@ -180,6 +180,7 @@ def get_headline_result(unclassified_qc_results: dict) -> str:
 def create_analysis_fields(
     record_id: str,
     unclassified_qc_results: dict,
+    headline_result: str,
     server: str,
 ) -> tuple[oa.OnyxAnalysis, int]:
     onyx_analysis = oa.OnyxAnalysis()
