@@ -243,10 +243,15 @@ def main():
     )
     set_up_logger(log_file)
 
+    # Get information from unclassified read QC result files
+    result_dict = get_unclassified_results(args.readQC_file)
+    result_summary = get_headline_result(result_dict)
+
     # Create onyx analysis dict
     onyx_analysis, exitcode = create_analysis_fields(
         record_id=args.climbid,
         unclassified_qc_results=result_dict,
+        headline_result=result_summary,
         server=args.server,
     )
 
