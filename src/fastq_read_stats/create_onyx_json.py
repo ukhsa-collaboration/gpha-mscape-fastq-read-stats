@@ -104,37 +104,48 @@ def get_unclassified_results(unclass_data_files: list[Path]) -> dict:
     per_read_results = {}
 
     for idx, file_path in enumerate(unclass_data_files):
+        # Set file object and label name
         p = Path(file_path)
+        label = f"r{idx + 1}"
+
+        # Check file exits
         if not p.exists():
             raise FileNotFoundError(f"Read QC file not found: {p}")
 
-        readqc = pd.read_csv(p, sep="\t")
-        # dfs.append(readqc)
-
-        stats = readqc.agg(
-            {
+        # If stats file is empty, set counts to 0
+        if p.stat().st_size == 0:
+            per_read_results[label] = {
+                "unclassified_read_count": 0,
+                "unclassified_read_qc_table": file_path,
+            }
+        else:
+            # Read in file
+            readqc = pd.read_csv(p, sep="\t")
+            # Calculate stats
+            stats = readqc.agg(
+                {
                 "mean_phred_score": ["min", "max", "mean", "std", "median"],
                 "read_length": ["min", "max", "mean", "std", "median"],
                 "gc_content": ["min", "max", "mean", "std", "median"],
                 "compression_ratio": ["min", "max", "mean", "std", "median"],
                 "paired_base_complexity": ["min", "max", "mean", "std", "median"],
-            }
-        ).to_dict()
+                }
+            ).to_dict()
 
-        # Round each aggregated statistic to three decimal places.
-        stats = {
-            column: {
-                stat_name: round(value, 3) if pd.notna(value) else value
-                for stat_name, value in stat_values.items()
+            # Round each aggregated statistic to three decimal places.
+            stats = {
+                column: {
+                    stat_name: round(value, 3) if pd.notna(value) else value
+                    for stat_name, value in stat_values.items()
+                }
+                for column, stat_values in stats.items()
             }
-            for column, stat_values in stats.items()
-        }
 
-        # per-file unclassified count
-        stats["unclassified_read_count"] = int(readqc.shape[0])
-        stats["unclassified_read_qc_table"] = file_path
-        label = f"r{idx + 1}"
-        per_read_results[label] = stats
+            # per-file unclassified count
+            stats["unclassified_read_count"] = int(readqc.shape[0])
+            stats["unclassified_read_qc_table"] = file_path
+
+            per_read_results[label] = stats
 
     return per_read_results
 
